@@ -1,0 +1,16 @@
+{
+  "name": "microservice-institution",
+  "version": "1.0.0",
+  "description": "Microservicio para gestionar instituciones: licitaciones y documentos",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "linealqorum/js": "^0.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

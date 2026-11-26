@@ -1,0 +1,944 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+
+const {onlyQorum} = require("@linealqorum/js/src/middleware/onlyQorum");
+const {onlyServers} = require("@linealqorum/js/src/middleware/onlyServer");
+const {userOperation} = require("@linealqorum/js/src/middleware/userOperation");
+const {actionsMiddleware} = require("@linealqorum/js/src/middleware/actionsMiddleware");
+const {actionMiddleware} = require("@linealqorum/js/src/middleware/actionMiddleware");
+const {readStateMiddleware} = require("@linealqorum/js/src/middleware/readStateMiddleware");
+const {authMachineMiddleware} = require("@linealqorum/js/src/middleware/authMachineMiddleware");
+const {Mongodb} = require("@linealqorum/js/src/database/mongodb");
+const {unauthorizedMiddleware} = require("@linealqorum/js/src/middleware/unauthorizeMiddleware");
+const {authMiddleware} = require("@linealqorum/js/src/middleware/middleware");
+
+const app = express();
+
+app.use(cors());
+app.use(express.json({ limit: '250mb' }));
+app.use(express.urlencoded({ limit: '250mb', extended: true }));
+const database = new Mongodb(process.env.MONGODB_URI);
+const mongoose = database.getDatabase();
+
+//Identity
+app.get('/secure-auth', authMachineMiddleware, (req, res) => {
+  const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
+  res.json({
+    message: 'Microservicio de Instituciones funcionando',
+    dbStatus: states[mongoose.connection.readyState] || 'unknown',
+  });
+});
+
+app.get('/identity', authMiddleware , (req, res) => {
+    res.json({address: req.address});
+});
+
+
+app.get('/wallet/unautorize/:wallet', unauthorizedMiddleware, (req, res) => {
+    res.json({wallet: req.wallet});
+});
+
+//Lineal Institution
+app.post('/institution/set-token-support', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/set-pair-token', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/set-citizens-address', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/create-subaccount', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/move-founds-to-subaccount', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/move-founds-to-bank', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/realease-from-bank', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/mint-tender', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/mint-profile', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/update-identity-score', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/set-description', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-directiva', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-subaccounts', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-institution-bank', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-institution-tender', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-identity', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-rewards-accoun-id', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-bank-tokens', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/institution/get-account-balances', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+//Lineal Bank
+app.post('/bank/is-token-supported', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/deposit', userOperation, async (req, res) => {
+    // Agrega tu lógica acá
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/release-from-my-account', userOperation, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/move-from-my-account', userOperation, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/get-account-balances', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/move-founds-to-bank', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/account-of', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/realease-from-bank', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/interbank-transfer-from-my-account', userOperation, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/account-balance', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/account-balances-all', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/token-list', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/total-reserve-balance', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/release-pre-sale', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/bank/total-reserve-balance', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+// Lineal Citizens
+app.post('/citizens/get-profile', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/citizens/get-profile-by-token', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/citizens/get-token-counter', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/citizens/get-reputation', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/citizens/sub-account-of', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/citizens/token-uri', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/citizens/get-profile-by-token', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.results });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+// Lineal Liquidity
+app.post('/liquidity/pause', readStateMiddleware, async (req, res) => {
+  try {
+    return res.status(201).json({ success: true, result: req.doc });
+  } catch (err) {
+    console.error('error:', err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/liquidity/unpause', readStateMiddleware, async (req, res) => {
+  try {
+    return res.status(201).json({ success: true, result: req.doc });
+  } catch (err) {
+    console.error('error:', err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/liquidity/launch-seed', onlyServers, async (req, res) => {
+  try {
+    return res.status(201).json({ success: true, result: req.doc });
+  } catch (err) {
+    console.error('error:', err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/liquidity/launch-pre-seed', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/liquidity/withdraw-unsold-token', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+//Lineal Milestones
+app.post('/milestones/cancel-milestone', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/milestones/vote', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/milestones/finalice', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/milestones/idp', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/milestones/milestone-count', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+// Lineal Router
+app.post('/router/set-fee-splitter', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/router/set-distribuiton', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/router/pause', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/router/unpause', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/router/distribute-revenue', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/router/get-receipts-count', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/router/get-all-receipts', onlyServers, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/set-distribuiton', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+//LinealSeed
+app.post('/seed/buy', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/finalize', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/claim', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/refund', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/withdraw-funds', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/withdraw-unsold-tokens', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/claimable', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/claimable', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/total-raised', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/total-sold', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/total-claimed', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+
+app.post('/seed/finalized', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/succesfull', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/contributed', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/purshased', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/seed/claimed', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+//LinealToken
+app.post('/token/pause', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/unpause', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/set-white-list', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/set-black-list', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/launch-pre-seed', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/launch-seed', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/set-daily-limits', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/set-reserve-bank', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/recovery-funds', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/transfer', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/transfer-from', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/approve', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/balance-of', readStateMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/allowance', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/total-supply', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/get-circulating-supply', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/is-white-listed', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/is-black-listed', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/get-daily-transfer-volume', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/get-daily-mint-burn-volume', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/get-mint-history-length', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/token/get-burn-history-length', onlyQorum, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+// Actions Records
+app.get('/actions/:contractName/:contractAddress', actionsMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+app.get('/action/:contractName/:id', actionMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => console.log(`Instituciones escuchando en ${PORT}`));

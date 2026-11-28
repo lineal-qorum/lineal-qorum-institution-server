@@ -1,0 +1,11 @@
+services:
+  institution-server:
+    build: .
+    image: lineal-qorum-institution-server:latest
+    ports:
+      - "3005:3005"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - .env
+    restart: unless-stopped

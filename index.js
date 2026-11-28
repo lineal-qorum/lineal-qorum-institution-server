@@ -12,6 +12,7 @@ const {authMachineMiddleware} = require("@linealqorum/js/src/middleware/authMach
 const {Mongodb} = require("@linealqorum/js/src/database/mongodb");
 const {unauthorizedMiddleware} = require("@linealqorum/js/src/middleware/unauthorizeMiddleware");
 const {authMiddleware} = require("@linealqorum/js/src/middleware/middleware");
+const {authMiddlewareV2} = require("@linealqorum/js/src/middleware/authMiddleware");
 
 const app = express();
 
@@ -30,7 +31,11 @@ app.get('/secure-auth', authMachineMiddleware, (req, res) => {
   });
 });
 
-app.get('/identity', authMiddleware , (req, res) => {
+app.get('/wallet', authMiddleware , (req, res) => {
+    res.json({address: req.address});
+});
+
+app.get('/v2/wallet', authMiddlewareV2 , (req, res) => {
     res.json({address: req.address});
 });
 

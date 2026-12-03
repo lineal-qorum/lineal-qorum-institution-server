@@ -13,6 +13,7 @@ const {Mongodb} = require("@linealqorum/js/src/database/mongodb");
 const {unauthorizedMiddleware} = require("@linealqorum/js/src/middleware/unauthorizeMiddleware");
 const {authMiddleware} = require("@linealqorum/js/src/middleware/middleware");
 const {authMiddlewareV2} = require("@linealqorum/js/src/middleware/authMiddleware");
+const {deployMiddleware} = require("@linealqorum/js/src/middleware/deployMiddleware");
 
 const app = express();
 
@@ -42,6 +43,25 @@ app.get('/v2/wallet', authMiddlewareV2 , (req, res) => {
 
 app.get('/wallet/unautorize/:wallet', unauthorizedMiddleware, (req, res) => {
     res.json({wallet: req.wallet});
+});
+
+app.post('/deploy', deployMiddleware, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.receipt });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+//Lineal Institution
+app.post('/institution/set-token-support', deploy, async (req, res) => {
+    try {
+        return res.status(201).json({ success: true, result: req.doc });
+    } catch (err) {
+        console.error('error:', err);
+        return res.status(500).json({ error: err.message });
+    }
 });
 
 //Lineal Institution

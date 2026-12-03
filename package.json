@@ -8,7 +8,7 @@
     "dev": "nodemon index.js"
   },
   "dependencies": {
-    "@linealqorum/js": "^0.1.1"
+    "@linealqorum/js": "^0.1.2"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"

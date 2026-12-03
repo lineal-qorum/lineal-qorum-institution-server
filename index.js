@@ -25,7 +25,7 @@ const database = new Mongodb(process.env.MONGODB_URI);
 const mongoose = database.getDatabase();
 
 //Identity
-app.get('/server-identity', authMachineMiddleware, (req, res) => {
+app.get('/wallet/server-identity', authMachineMiddleware, (req, res) => {
   const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
   res.json({
     message: 'Microservicio de Instituciones funcionando',
@@ -33,8 +33,8 @@ app.get('/server-identity', authMachineMiddleware, (req, res) => {
   });
 });
 
-app.get('/wallet/server-identity', authMachineMiddleware, async (req, res) => {
-    const signer = new Signer("qorum");
+app.get('/server-identities', authMachineMiddleware, async (req, res) => {
+    const signer = new Signer("qorum", "qorum.one");
     const identities = await signer.getServerIdentities();
     const addresses = identities.filter(i => i.address).map(i => i.address);
     const failed = identities.filter(i => !i.address);

@@ -28,6 +28,7 @@ const mongoose = database.getDatabase();
 app.get('/wallet/server-identity', authMachineMiddleware, (req, res) => {
   const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
   res.json({
+      address: req.address,
     message: 'Microservicio de Instituciones funcionando',
     dbStatus: states[mongoose.connection.readyState] || 'unknown',
   });

@@ -14,6 +14,7 @@ const {unauthorizedMiddleware} = require("@linealqorum/js/src/middleware/unautho
 const {authMiddleware} = require("@linealqorum/js/src/middleware/middleware");
 const {authMiddlewareV2} = require("@linealqorum/js/src/middleware/authMiddleware");
 const {deployMiddleware} = require("@linealqorum/js/src/middleware/deployMiddleware");
+const {Signer} = require("./@linealqorum/js/src");
 
 const app = express();
 
@@ -30,6 +31,14 @@ app.get('/server-identity', authMachineMiddleware, (req, res) => {
     message: 'Microservicio de Instituciones funcionando',
     dbStatus: states[mongoose.connection.readyState] || 'unknown',
   });
+});
+
+app.get('wallet/server-identity', authMachineMiddleware, async (req, res) => {
+    const signer = new Signer("qorum");
+    const identities = await signer.getServerIdentities();
+    const addresses = identities.filter(i => i.address).map(i => i.address);
+    const failed = identities.filter(i => !i.address);
+    res.json({addresses, failed});
 });
 
 app.get('/wallet', authMiddleware , (req, res) => {

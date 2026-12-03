@@ -14,7 +14,7 @@ const {unauthorizedMiddleware} = require("@linealqorum/js/src/middleware/unautho
 const {authMiddleware} = require("@linealqorum/js/src/middleware/middleware");
 const {authMiddlewareV2} = require("@linealqorum/js/src/middleware/authMiddleware");
 const {deployMiddleware} = require("@linealqorum/js/src/middleware/deployMiddleware");
-const {Signer} = require("./@linealqorum/js/src");
+const {Signer} = require("linealqorum/js/src/signer-client");
 
 const app = express();
 

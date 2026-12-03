@@ -24,7 +24,7 @@ const database = new Mongodb(process.env.MONGODB_URI);
 const mongoose = database.getDatabase();
 
 //Identity
-app.get('/secure-auth', authMachineMiddleware, (req, res) => {
+app.get('/server-identity', authMachineMiddleware, (req, res) => {
   const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
   res.json({
     message: 'Microservicio de Instituciones funcionando',

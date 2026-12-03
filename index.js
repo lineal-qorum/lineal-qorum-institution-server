@@ -33,7 +33,7 @@ app.get('/server-identity', authMachineMiddleware, (req, res) => {
   });
 });
 
-app.get('wallet/server-identity', authMachineMiddleware, async (req, res) => {
+app.get('/wallet/server-identity', authMachineMiddleware, async (req, res) => {
     const signer = new Signer("qorum");
     const identities = await signer.getServerIdentities();
     const addresses = identities.filter(i => i.address).map(i => i.address);

@@ -55,7 +55,7 @@ app.post('/deploy', deployMiddleware, async (req, res) => {
 });
 
 //Lineal Institution
-app.post('/institution/set-token-support', deploy, async (req, res) => {
+app.post('/institution/set-token-support', onlyServers, async (req, res) => {
     try {
         return res.status(201).json({ success: true, result: req.doc });
     } catch (err) {

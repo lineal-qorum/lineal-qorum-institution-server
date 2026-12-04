@@ -15,6 +15,42 @@ const {authMiddleware} = require("@linealqorum/js/src/middleware/middleware");
 const {authMiddlewareV2} = require("@linealqorum/js/src/middleware/authMiddleware");
 const {deployMiddleware} = require("@linealqorum/js/src/middleware/deployMiddleware");
 const {Signer} = require("@linealqorum/js/src/signer-client");
+const { AuthorizedServer } = require("@linealqorum/js/src/schemas/serverWalletSchema");
+
+// Migración: elimina el índice único heredado sobre `server` (server_1),
+// que causa E11000 { server: null } porque el esquema actual usa `address`.
+async function dropLegacyServerIndex() {
+    const conn = mongoose.connection;
+
+    if (conn.readyState !== 1) {
+        await new Promise((resolve, reject) => {
+            conn.once('open', resolve);
+            conn.once('error', reject);
+        });
+    }
+
+    const col = AuthorizedServer.collection;
+    let indexes;
+    try {
+        indexes = await col.indexes();
+    } catch (err) {
+        if (err.code === 26 || err.codeName === 'NamespaceNotFound') return; // la colección aún no existe
+        throw err;
+    }
+
+    // Solo índices cuyo campo sea `server`; nunca toca el índice de `address` ni `_id`
+    const legacy = indexes.filter(i => i.key && Object.prototype.hasOwnProperty.call(i.key, 'server'));
+
+    for (const idx of legacy) {
+        try {
+            await col.dropIndex(idx.name);
+            console.log(`Índice heredado eliminado: ${idx.name}`);
+        } catch (err) {
+            if (err.code === 27 || err.codeName === 'IndexNotFound') continue; // otra instancia ya lo borró
+            throw err;
+        }
+    }
+}
 
 const app = express();
 
@@ -975,5 +1011,15 @@ app.get('/action/:contractName/:id', actionMiddleware, async (req, res) => {
         return res.status(500).json({ error: err.message });
     }
 });
+
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`Instituciones escuchando en ${PORT}`));
+
+(async () => {
+    try {
+        await dropLegacyServerIndex();
+    } catch (err) {
+        // No bloquea el arranque; el middleware seguirá fallando hasta que se elimine el índice
+        console.error('No se pudo eliminar el índice heredado:', err.message);
+    }
+    app.listen(PORT, '0.0.0.0', () => console.log(`Instituciones escuchando en ${PORT}`));
+})();

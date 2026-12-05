@@ -71,10 +71,28 @@ app.get('/wallet/server-identity', async (req, res) => {
 });
 
 app.get('/server-identities', authMiddlewareV2, async (req, res) => {
-    const identities = await signer.getServerIdentities();
-    const addresses = identities.filter(i => i.smartAccountAddress || i.address).map(i => i.smartAccountAddress || i.address);
-    const failed = identities.filter(i => !i.smartAccountAddress && !i.address);
-    res.json({addresses, failed});
+    try {
+        const { genesisServer, institutionServer } = await signer.getServerIdentities();
+
+        const all = [...genesisServer, ...institutionServer];
+        const addresses = all.filter(i => i.address).map(i => i.address);
+        const failed = all
+            .filter(i => !i.address)
+            .map(({ name, domain }) => ({ name, domain, error: 'unreachable' })); // sin HTML crudo del 502
+
+        const unique = new Set(addresses.map(a => a.toLowerCase()));
+
+        res.json({
+            genesisServer,
+            institutionServer,
+            addresses,
+            failed,
+            duplicated: unique.size !== addresses.length,
+        });
+    } catch (err) {
+        console.error('server-identities:', err.message);
+        res.status(500).json({ error: 'No se pudo obtener las identidades' });
+    }
 });
 
 app.get('/wallet', authMiddleware , (req, res) => {

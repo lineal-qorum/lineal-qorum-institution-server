@@ -59,10 +59,10 @@ app.use(express.json({ limit: '250mb' }));
 app.use(express.urlencoded({ limit: '250mb', extended: true }));
 const database = new Mongodb(process.env.MONGODB_URI);
 const mongoose = database.getDatabase();
+const signer = new Signer("qorum", "qorum.one");
 
 //Identity
 app.get('/wallet/server-identity', async (req, res) => {
-    const signer = new Signer("qorum", "qorum.one");
     const serverWallet = await signer.connectMachine();
     const address = serverWallet.res.smartAccountAddress || serverWallet.smartAccountAddress;;
       res.json({
@@ -71,7 +71,6 @@ app.get('/wallet/server-identity', async (req, res) => {
 });
 
 app.get('/server-identities', authMiddlewareV2, async (req, res) => {
-    const signer = new Signer("qorum", "qorum.one");
     const identities = await signer.getServerIdentities();
     const addresses = identities.filter(i => i.smartAccountAddress || i.address).map(i => i.smartAccountAddress || i.address);
     const failed = identities.filter(i => !i.smartAccountAddress && !i.address);

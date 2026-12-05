@@ -61,7 +61,7 @@ const database = new Mongodb(process.env.MONGODB_URI);
 const mongoose = database.getDatabase();
 
 //Identity
-app.get('/wallet/server-identity', authMiddlewareV2, (req, res) => {
+app.get('/wallet/server-identity', authMachineMiddleware, (req, res) => {
   const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
   res.json({
       address: req.address,

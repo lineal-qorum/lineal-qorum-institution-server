@@ -61,20 +61,20 @@ const database = new Mongodb(process.env.MONGODB_URI);
 const mongoose = database.getDatabase();
 
 //Identity
-app.get('/wallet/server-identity', authMachineMiddleware, (req, res) => {
-  const states = { 0: 'disconnected', 1: 'connected', 2: 'connecting', 3: 'disconnecting' };
-  res.json({
-      address: req.address,
-    message: 'Microservicio de Instituciones funcionando',
-    dbStatus: states[mongoose.connection.readyState] || 'unknown',
-  });
+app.get('/wallet/server-identity', async (req, res) => {
+    const signer = new Signer("qorum", "qorum.one");
+    const serverWallet = await signer.connectMachine();
+    const address = serverWallet.res.smartAccountAddress || serverWallet.smartAccountAddress;;
+      res.json({
+          address
+      });
 });
 
 app.get('/server-identities', authMiddlewareV2, async (req, res) => {
     const signer = new Signer("qorum", "qorum.one");
     const identities = await signer.getServerIdentities();
-    const addresses = identities.filter(i => i.smartAccountAddress).map(i => i.smartAccountAddress);
-    const failed = identities.filter(i => !i.smartAccountAddress);
+    const addresses = identities.filter(i => i.smartAccountAddress || i.address).map(i => i.smartAccountAddress || i.address);
+    const failed = identities.filter(i => !i.smartAccountAddress && !i.address);
     res.json({addresses, failed});
 });
 

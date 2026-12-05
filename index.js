@@ -64,7 +64,7 @@ const signer = new Signer("qorum", "qorum.one");
 //Identity
 app.get('/wallet/server-identity', async (req, res) => {
     const serverWallet = await signer.connectMachine();
-    const address = serverWallet.res.smartAccountAddress || serverWallet.smartAccountAddress;;
+    const address = serverWallet.res.smartAccountAddress || serverWallet.smartAccountAddress;
       res.json({
           address
       });
